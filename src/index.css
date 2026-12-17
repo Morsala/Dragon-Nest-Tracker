@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 11 15 20;
+  --panel: 18 24 33;
+  --panel2: 26 35 48;
+  --line: 38 50 65;
+  --text: 230 237 245;
+  --muted: 139 155 176;
+  --accent: 63 185 80;
+  --accent2: 47 129 247;
+  --danger: 248 81 73;
+  --warn: 210 153 34;
+}
+
+[data-theme='light'] {
+  --bg: 242 245 249;
+  --panel: 255 255 255;
+  --panel2: 238 242 247;
+  --line: 213 222 233;
+  --text: 22 32 43;
+  --muted: 91 107 125;
+  --accent: 76 175 80;
+  --accent2: 9 105 218;
+  --danger: 207 34 46;
+  --warn: 154 103 0;
+}
+
+[data-theme='sepia'] {
+  --bg: 245 239 230;
+  --panel: 252 249 244;
+  --panel2: 235 226 213;
+  --line: 217 206 190;
+  --text: 56 48 40;
+  --muted: 122 108 94;
+  --accent: 184 93 59;
+  --accent2: 45 125 138;
+  --danger: 201 62 56;
+  --warn: 196 135 28;
+}
+
+[data-theme='amethyst'] {
+  --bg: 24 24 37;
+  --panel: 30 30 46;
+  --panel2: 49 50 68;
+  --line: 69 71 90;
+  --text: 205 214 244;
+  --muted: 166 173 200;
+  --accent: 203 166 247;
+  --accent2: 137 180 250;
+  --danger: 243 139 168;
+  --warn: 249 226 175;
+}
+
+[data-theme='matcha'] {
+  --bg: 236 242 237;
+  --panel: 250 252 250;
+  --panel2: 223 233 225;
+  --line: 196 212 200;
+  --text: 31 46 37;
+  --muted: 96 117 104;
+  --accent: 108 179 138;
+  --accent2: 94 168 176;
+  --danger: 214 96 96;
+  --warn: 212 158 68;
+}
+
+[data-theme='cyber'] {
+  --bg: 13 9 20;
+  --panel: 23 16 36;
+  --panel2: 35 24 56;
+  --line: 56 38 89;
+  --text: 245 243 255;
+  --muted: 167 153 194;
+  --accent: 244 63 94;
+  --accent2: 56 189 248;
+  --danger: 251 113 133;
+  --warn: 251 191 36;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-app text-main antialiased;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--line)) transparent;
+}
+
+input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  border: 1.5px solid rgb(var(--line));
+  border-radius: 4px;
+  background-color: rgb(var(--panel2));
+  vertical-align: middle;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+input[type='checkbox']:hover:not(:disabled) {
+  border-color: rgb(var(--muted));
+}
+
+input[type='checkbox']:focus-visible {
+  outline: 2px solid rgb(var(--accent2));
+  outline-offset: 1px;
+}
+
+input[type='checkbox']:checked,
+input[type='checkbox']:indeterminate {
+  background-color: rgb(var(--accent));
+  border-color: rgb(var(--accent));
+}
+
+input[type='checkbox']:checked::after {
+  content: '';
+  width: 4px;
+  height: 8px;
+  border: solid rgb(0 0 0 / 0.85);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+input[type='checkbox']:indeterminate::after {
+  content: '';
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: rgb(0 0 0 / 0.85);
+}
+
+input[type='checkbox']:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Крупные галочки целей в таблице трекера. */
+input[type='checkbox'].tracker-goal-checkbox {
+  width: 30px;
+  height: 30px;
+  border-width: 2px;
+  border-radius: 6px;
+}
+
+input[type='checkbox'].tracker-goal-checkbox:checked::after {
+  width: 7px;
+  height: 15px;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg) translate(-1px, -2px);
+}
+
+input[type='checkbox'].tracker-goal-checkbox:indeterminate::after {
+  width: 14px;
+  height: 3px;
+  border-radius: 1.5px;
+}
+
+@layer components {
+  .card {
+    @apply bg-panel border border-line rounded-xl;
+  }
+
+  .input {
+    @apply w-full bg-panel2 border border-line rounded-lg px-3 py-2 text-sm text-main placeholder:text-muted focus:outline-none focus:border-accent2;
+  }
+
+  .label {
+    @apply block text-xs uppercase tracking-wide text-muted mb-1;
+  }
+
+  .table-wrap {
+    @apply card overflow-x-auto;
+  }
+
+  .th {
+    @apply text-left text-xs uppercase tracking-wide text-muted font-medium px-3 py-2 border-b border-line bg-panel2/60;
+  }
+
+  .td {
+    @apply px-3 py-2 text-sm border-b border-line/60;
+  }
+}

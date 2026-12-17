@@ -1,0 +1,11 @@
+node_modules/
+dist/
+data/
+.secrets/
+release/
+build/
+*.log
+.DS_Store
+release/
+AGENTS.md
+opencode.json
