@@ -6,9 +6,50 @@ import { useToast } from '../toast';
 import { scheduleClipboardClear } from '../lib/clipboard';
 import { fmtDate } from '../lib/format';
 import { maskEmail } from '../lib/mask';
-import { Badge, Button, Empty, Field, Input, Modal, PageHeader } from '../components/ui';
+import { naturalCompare } from '../../shared/sort';
+import { Button, Empty, Field, IconButton, Input, Modal, PageHeader } from '../components/ui';
 import { ImportModal } from '../components/ImportModal';
 import type { PublicAccount } from '../../shared/types';
+
+function EyeIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function EyeOffIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M10.7 5.1A10.9 10.9 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.7 2.7" />
+      <path d="M6.6 6.6A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+      <path d="M2 2l20 20" />
+    </svg>
+  );
+}
 
 interface AccountForm {
   title: string;
@@ -53,14 +94,16 @@ export function Accounts() {
     return map;
   }, [state.characters]);
 
-  const visible = state.accounts.filter((account) => {
-    const query = search.trim().toLowerCase();
-    if (!query) return true;
-    return (
-      account.title.toLowerCase().includes(query) ||
-      account.email.toLowerCase().includes(query)
-    );
-  });
+  const visible = state.accounts
+    .filter((account) => {
+      const query = search.trim().toLowerCase();
+      if (!query) return true;
+      return (
+        account.title.toLowerCase().includes(query) ||
+        account.email.toLowerCase().includes(query)
+      );
+    })
+    .sort((a, b) => naturalCompare(a.title, b.title));
 
   const openCreate = () => {
     setEditing(null);
@@ -272,7 +315,7 @@ export function Accounts() {
                 <th className="th">Доп. пароль</th>
                 <th className="th">Персонажи</th>
                 <th className="th">Основной пароль</th>
-                <th className="th w-40">Действия</th>
+                <th className="th w-32 text-center">Действия</th>
               </tr>
             </thead>
             <tbody>
@@ -283,13 +326,13 @@ export function Accounts() {
                     <td className="td">
                       <div className="flex items-center gap-2">
                         <div className="font-medium">{account.title}</div>
-                        <Button
-                          variant="secondary"
+                        <IconButton
                           onClick={() => copyLogin(account)}
                           title="Скопировать логин"
+                          aria-label="Скопировать логин"
                         >
-                          Копировать
-                        </Button>
+                          ⧉
+                        </IconButton>
                       </div>
                     </td>
                     <td className="td">
@@ -298,13 +341,13 @@ export function Accounts() {
                           <span className="font-mono text-sm" title="Полный адрес скрыт">
                             {maskEmail(account.email)}
                           </span>
-                          <Button
-                            variant="secondary"
+                          <IconButton
                             onClick={() => copyEmail(account)}
                             title="Скопировать адрес почты"
+                            aria-label="Скопировать адрес почты"
                           >
-                            Копировать
-                          </Button>
+                            ⧉
+                          </IconButton>
                         </div>
                       ) : (
                         <span className="text-xs text-muted">не указана</span>
@@ -316,14 +359,20 @@ export function Accounts() {
                           <span className="font-mono tracking-widest">
                             {revealed ? extraRevealed.value : '••••'}
                           </span>
-                          <Button
-                            variant="secondary"
+                          <IconButton
                             disabled={state.settings.demoMode || extraBusyId === account.id}
                             onClick={() => toggleExtra(account)}
-                            title={state.settings.demoMode ? 'Недоступно в режиме демонстрации' : undefined}
+                            title={
+                              state.settings.demoMode
+                                ? 'Недоступно в режиме демонстрации'
+                                : revealed
+                                  ? 'Скрыть доп. пароль'
+                                  : 'Показать доп. пароль'
+                            }
+                            aria-label={revealed ? 'Скрыть доп. пароль' : 'Показать доп. пароль'}
                           >
-                            {revealed ? 'Скрыть' : 'Показать'}
-                          </Button>
+                            {revealed ? <EyeOffIcon /> : <EyeIcon />}
+                          </IconButton>
                         </div>
                       ) : (
                         <span className="text-xs text-muted">не задан</span>
@@ -334,42 +383,66 @@ export function Accounts() {
                         {characterCount.get(account.id) ?? 0}
                       </Link>
                     </td>
-                    <td className="td">
+                    <td className="td relative">
                       {account.hasPassword ? (
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono tracking-widest text-muted">••••••</span>
-                          <Button
-                            variant="secondary"
-                            disabled={state.settings.demoMode}
-                            onClick={() => copyPassword(account)}
-                            title={state.settings.demoMode ? 'Недоступно в режиме демонстрации' : 'Скопировать пароль'}
-                          >
-                            Копировать
-                          </Button>
-                        </div>
+                        <>
+                          <div className="flex min-h-[3.75rem] items-center gap-2">
+                            <span className="font-mono tracking-widest text-muted">••••••</span>
+                            <IconButton
+                              disabled={state.settings.demoMode}
+                              onClick={() => copyPassword(account)}
+                              title={
+                                state.settings.demoMode
+                                  ? 'Недоступно в режиме демонстрации'
+                                  : 'Скопировать пароль'
+                              }
+                              aria-label="Скопировать пароль"
+                            >
+                              ⧉
+                            </IconButton>
+                          </div>
+                          <div className="absolute bottom-1.5 left-3 whitespace-nowrap text-[11px] leading-4 text-muted">
+                            изменён {fmtDate(account.passwordUpdatedAt)}
+                          </div>
+                        </>
                       ) : (
                         <span className="text-xs text-muted">не задан</span>
                       )}
-                      <div className="mt-1 text-xs text-muted">
-                        {account.hasPassword ? `изменён ${fmtDate(account.passwordUpdatedAt)}` : ''}
-                      </div>
                     </td>
                     <td className="td">
-                      <div className="flex flex-wrap gap-1">
-                        <Button
+                      <div className="flex items-center justify-center gap-1">
+                        <IconButton
                           variant="ghost"
                           disabled={state.settings.demoMode}
                           onClick={() => openPassword(account)}
-                          title={state.settings.demoMode ? 'Недоступно в режиме демонстрации' : undefined}
+                          title={
+                            state.settings.demoMode
+                              ? 'Недоступно в режиме демонстрации'
+                              : account.hasPassword
+                                ? 'Заменить пароль'
+                                : 'Задать пароль'
+                          }
+                          aria-label={account.hasPassword ? 'Заменить пароль' : 'Задать пароль'}
                         >
-                          {account.hasPassword ? 'Заменить' : 'Задать'} пароль
-                        </Button>
-                        <Button variant="ghost" onClick={() => openEdit(account)}>
-                          Изменить
-                        </Button>
-                        <Button variant="ghost" className="text-danger" onClick={() => remove(account)}>
-                          Удалить
-                        </Button>
+                          🔐︎
+                        </IconButton>
+                        <IconButton
+                          variant="ghost"
+                          onClick={() => openEdit(account)}
+                          title="Изменить запись"
+                          aria-label="Изменить запись"
+                        >
+                          ✎
+                        </IconButton>
+                        <IconButton
+                          variant="ghost"
+                          className="text-danger"
+                          onClick={() => remove(account)}
+                          title="Удалить запись"
+                          aria-label="Удалить запись"
+                        >
+                          ✖
+                        </IconButton>
                       </div>
                     </td>
                   </tr>

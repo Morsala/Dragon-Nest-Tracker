@@ -31,14 +31,12 @@ app.use('/api', (_req, res, next) => {
 
 app.get('/api/state', (_req, res) => {
   const store = db();
-  const rank = new Map(store.accountOrder.map((id, index) => [id, index]));
-  const accounts = [...store.accounts].sort((a, b) => {
-    const diff = (rank.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.id) ?? Number.MAX_SAFE_INTEGER);
-    if (diff !== 0) return diff;
-    return naturalCompare(a.title, b.title);
-  });
+  // Аккаунты в списках и подсказках — по алфавиту с учётом чисел.
+  // Ручной порядок для таблицы золота хранится отдельно в accountOrder.
+  const accounts = [...store.accounts].sort((a, b) => naturalCompare(a.title, b.title));
   res.json({
     accounts: accounts.map(toPublicAccount),
+    accountOrder: store.accountOrder,
     characters: store.characters,
     goldRows: store.goldRows,
     sourceNames: store.sourceNames,

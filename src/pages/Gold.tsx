@@ -73,6 +73,20 @@ export function Gold() {
     [state.characters],
   );
 
+  // Порядок аккаунтов в таблице золота — только из accountOrder (ручное
+  // перетаскивание). state.accounts отсортирован по алфавиту для остальных
+  // списков и подсказок.
+  const accountOrder = useMemo(() => {
+    const ids = state.accountOrder.filter((id) =>
+      state.accounts.some((account) => account.id === id),
+    );
+    const seen = new Set(ids);
+    for (const account of state.accounts) {
+      if (!seen.has(account.id)) ids.push(account.id);
+    }
+    return ids;
+  }, [state.accountOrder, state.accounts]);
+
   const characterGroups = useMemo(
     () =>
       state.accounts
@@ -132,8 +146,7 @@ export function Gold() {
     if (!week) return [];
     const characterMap = new Map(state.characters.map((character) => [character.id, character]));
     const accountMap = new Map(state.accounts.map((account) => [account.id, account]));
-    // state.accounts уже упорядочен сервером по accountOrder (порядок из таблицы).
-    const accountRank = new Map(state.accounts.map((account, index) => [account.id, index]));
+    const accountRank = new Map(accountOrder.map((id, index) => [id, index]));
     const rowMap = new Map(state.goldRows.map((row) => [row.id, row]));
     const entries = week.entries;
     const result: DisplayRow[] = [];
@@ -223,7 +236,7 @@ export function Gold() {
       if (source !== 0) return source;
       return naturalCompare(a.characterName, b.characterName);
     });
-  }, [week, state.accounts, state.characters, state.goldRows]);
+  }, [week, state.accounts, state.characters, state.goldRows, accountOrder]);
 
   const groups = useMemo<AccountGroup[]>(() => {
     const map = new Map<string, AccountGroup>();
@@ -237,7 +250,7 @@ export function Gold() {
 
   const moveAccount = async (sourceId: string, targetId: string, after: boolean) => {
     if (!sourceId || !targetId || sourceId === targetId || reordering) return;
-    const ids = state.accounts.map((account) => account.id).filter((id) => id !== sourceId);
+    const ids = accountOrder.filter((id) => id !== sourceId);
     const targetIndex = ids.indexOf(targetId);
     if (targetIndex < 0) return;
     ids.splice(after ? targetIndex + 1 : targetIndex, 0, sourceId);

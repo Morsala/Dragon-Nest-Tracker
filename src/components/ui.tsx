@@ -29,6 +29,20 @@ export function Button({
   );
 }
 
+/** Квадратная кнопка для значков в таблицах: 32×32 px, без лишних отступов. */
+export function IconButton({
+  variant = 'secondary',
+  className = '',
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+  return (
+    <button
+      {...props}
+      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm leading-none transition disabled:cursor-not-allowed disabled:opacity-50 ${buttonStyles[variant]} ${className}`}
+    />
+  );
+}
+
 export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`input ${className}`} />;
 }

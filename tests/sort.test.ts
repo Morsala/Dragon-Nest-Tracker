@@ -13,6 +13,18 @@ describe('естественная сортировка', () => {
     ]);
   });
 
+  it('ставит test1…test12 по порядку чисел', () => {
+    const names = ['test10', 'test2', 'test1', 'test11', 'test3', 'test12'];
+    expect(names.sort(naturalCompare)).toEqual([
+      'test1',
+      'test2',
+      'test3',
+      'test10',
+      'test11',
+      'test12',
+    ]);
+  });
+
   it('сортирует кириллицу по алфавиту и учитывает регистр только при равенстве', () => {
     const names = ['Ясный', 'Артемида1', 'Артемида2', 'артемида10', 'Берсерк'];
     const sorted = [...names].sort(naturalCompare);

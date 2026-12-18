@@ -203,6 +203,8 @@ export interface PublicAccount extends Omit<Account, 'passwordEnc' | 'extraPassw
 
 export interface AppState {
   accounts: PublicAccount[];
+  /** Ручной порядок аккаунтов для таблицы золота (id аккаунтов). */
+  accountOrder: string[];
   characters: Character[];
   goldRows: GoldRow[];
   sourceNames: string[];
